@@ -1,8 +1,8 @@
 import logging
 import os
 
-# Hardcode API key for local testing. This is insecure for production.
-os.environ["GOOGLE_API_KEY"] = "YOUR_API_KEY_HERE"
+# Do not hardcode API keys in source. Use environment variables instead.
+# For local testing, set GOOGLE_API_KEY or GEMINI_API_KEY before starting the app.
 
 from fastapi import FastAPI, Form, Request
 from fastapi.responses import HTMLResponse

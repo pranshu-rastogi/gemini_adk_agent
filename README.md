@@ -65,6 +65,64 @@ Open the UI at:
 http://127.0.0.1:8000
 ```
 
+## Deploy to Cloud Run
+
+This repository includes a `Dockerfile` that builds the app into a container for Google Cloud Run.
+
+1. Authenticate and select your project:
+
+```bash
+gcloud auth login
+gcloud config set project YOUR_PROJECT_ID
+```
+
+2. Deploy from source to Cloud Run:
+
+```bash
+gcloud run deploy gemini-adk-agent \
+  --source . \
+  --region us-central1 \
+  --platform managed \
+  --allow-unauthenticated \
+  --set-env-vars GOOGLE_API_KEY="YOUR_API_KEY_HERE"
+```
+
+3. If you prefer to use Secret Manager, first create a secret:
+
+```bash
+echo -n "YOUR_API_KEY_HERE" | gcloud secrets create gemini-api-key --replication-policy="automatic" --data-file=-
+```
+
+Then deploy using the secret:
+
+```bash
+gcloud run deploy gemini-adk-agent \
+  --source . \
+  --region us-central1 \
+  --platform managed \
+  --allow-unauthenticated \
+  --update-secrets GOOGLE_API_KEY=projects/YOUR_PROJECT_ID/secrets/gemini-api-key:latest
+```
+
+4. After deployment, Cloud Run will return the service URL.
+
+> Note: Cloud Run listens on port `8080`, which is configured in `Dockerfile`.
+
+## GitHub Actions deployment
+
+This repository includes a GitHub Actions workflow at `.github/workflows/deploy-cloud-run.yml`.
+It can deploy the app automatically when code is pushed to the `main` branch or when the workflow is triggered manually.
+
+Required GitHub secrets:
+
+- `GCP_PROJECT_ID`
+- `GCP_SA_KEY` (service account JSON key)
+- `GOOGLE_API_KEY`
+
+The workflow uses `google-github-actions/setup-gcloud@v1` and deploys via `gcloud run deploy` with the `GOOGLE_API_KEY` environment variable.
+
+> Tip: For stronger security, store runtime credentials in Secret Manager and update the workflow to use `--update-secrets` instead of passing the API key directly.
+
 ## How it works
 
 - `app.py` creates a `Runner` using `root_agent` from `agent.py`.
